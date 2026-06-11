@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment / secrets (the committed templates are named `env.example`,
+# which has no leading dot and is therefore NOT ignored)
+.env
+.env.*
+
+# Crypto keys — never commit private keys or certs
+*keypair*.json
+id.json
+*.pem
+*.key
+
+# Solana local validator ledger (created by `solana-test-validator`)
+test-ledger/
+.anchor/
+
+# Generated runtime artifacts
+backend/public/visual.svg
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+
+# Local Claude Code settings (personal, not shared)
+.claude/settings.local.json

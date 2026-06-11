@@ -1,0 +1,23 @@
+# Local Redis for the backend's session store. Cross-platform — runs the same
+# on macOS, Windows, and any Linux distro with Docker installed.
+#
+# The port is bound to 127.0.0.1 only, so Redis is reachable from this machine
+# but never exposed to the local network. For deployment you don't use this at
+# all — you point the backend's REDIS_URL at a managed Redis (e.g. Upstash).
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: token-sale-redis
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  redis-data:
