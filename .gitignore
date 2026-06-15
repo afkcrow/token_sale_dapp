@@ -20,7 +20,7 @@ test-ledger/
 .anchor/
 
 # Generated runtime artifacts
-backend/public/visual.svg
+backend/public/content.svg
 
 # Logs
 *.log
@@ -29,6 +29,3 @@ npm-debug.log*
 # OS / editor cruft
 .DS_Store
 Thumbs.db
-
-# Local Claude Code settings (personal, not shared)
-.claude/settings.local.json

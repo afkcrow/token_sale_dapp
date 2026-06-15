@@ -20,9 +20,10 @@ export default defineConfig({
     }),
   ],
   server: {
-    // Bind to all interfaces (0.0.0.0) so a sandboxed/remote browser can reach
-    // the dev server, not just loopback. Vite prints a "Network:" URL to use.
-    host: true,
+    // Loopback by default so the dev server isn't exposed on the LAN. To reach
+    // it from another device (e.g. a phone wallet), set VITE_DEV_HOST=0.0.0.0
+    // and Vite will print a "Network:" URL.
+    host: process.env.VITE_DEV_HOST || "localhost",
     port: 5173,
     strictPort: true,
   },

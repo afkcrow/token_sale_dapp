@@ -102,7 +102,7 @@ in both environments:
 ## Notes
 
 - The premium content feed is a generated placeholder (`backend/index.js`,
-  `renderPlaceholderVisual`) so the gated flow runs end to end without any
+  `renderPremiumContent`) so the gated flow runs end to end without any
   external dependency.
 - After rebuilding the program, re-copy its IDL into
   `frontend/src/idl/token_sale_project.json`.

@@ -222,53 +222,63 @@ function PremiumPanel({ program, sale }) {
   const { connection } = useConnection();
   const { publicKey, sendTransaction } = useWallet();
   const [verified, setVerified] = useState(false);
-  const [visualUrl, setVisualUrl] = useState(null);
+  const [contentUrl, setContentUrl] = useState(null);
   const [busy, setBusy] = useState(false);
 
   // The gate accepts a fixed payment of 1000 tokens to the treasury.
   const GATE_AMOUNT = 1000;
 
+  // Session bearer token is stored per-wallet so a reload keeps the 1h session.
+  const tokenKey = publicKey ? `sessionToken:${publicKey.toString()}` : null;
+
   const checkStatus = useCallback(async () => {
-    if (!publicKey) return;
+    if (!tokenKey) return;
+    const token = localStorage.getItem(tokenKey);
+    if (!token) {
+      setVerified(false);
+      return;
+    }
     try {
-      const res = await fetch(
-        `${API_URL}/check_transaction?walletAddress=${publicKey.toString()}`
-      );
+      const res = await fetch(`${API_URL}/access`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       const data = await res.json();
       setVerified(Boolean(data.success));
     } catch {
       // Backend offline — leave gate locked.
     }
-  }, [publicKey]);
+  }, [tokenKey]);
 
   useEffect(() => {
     checkStatus();
   }, [checkStatus]);
 
-  // Poll the (stubbed) visual once unlocked.
+  // Poll the (stubbed) content once unlocked.
   useEffect(() => {
-    if (!verified || !publicKey) return;
+    if (!verified || !tokenKey) return;
     let active = true;
-    const fetchVisual = async () => {
+    const fetchContent = async () => {
+      const token = localStorage.getItem(tokenKey);
+      if (!token) return;
       try {
-        const res = await fetch(
-          `${API_URL}/get_visual?walletAddress=${publicKey.toString()}`
-        );
+        const res = await fetch(`${API_URL}/content`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         const data = await res.json();
         if (active && data.success) {
-          setVisualUrl(`${API_URL}${data.imageUrl}?t=${Date.now()}`);
+          setContentUrl(`${API_URL}${data.contentUrl}?t=${Date.now()}`);
         }
       } catch {
         /* ignore */
       }
     };
-    fetchVisual();
-    const id = setInterval(fetchVisual, 3000);
+    fetchContent();
+    const id = setInterval(fetchContent, 3000);
     return () => {
       active = false;
       clearInterval(id);
     };
-  }, [verified, publicKey]);
+  }, [verified, tokenKey]);
 
   const handleUnlock = async () => {
     if (!program || !publicKey || !sale) return;
@@ -298,7 +308,7 @@ function PremiumPanel({ program, sale }) {
       await connection.confirmTransaction(signature, "confirmed");
 
       // Ask the backend to verify the payment and open a session.
-      const res = await fetch(`${API_URL}/verify_transaction`, {
+      const res = await fetch(`${API_URL}/unlock`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -307,7 +317,9 @@ function PremiumPanel({ program, sale }) {
         }),
       });
       const data = await res.json();
-      if (data.success) {
+      if (data.success && data.token) {
+        // Persist the session bearer token; gated requests send it as Authorization.
+        if (tokenKey) localStorage.setItem(tokenKey, data.token);
         toast.success("Unlocked premium content");
         setVerified(true);
       } else {
@@ -348,9 +360,9 @@ function PremiumPanel({ program, sale }) {
       )}
 
       {verified && (
-        <div className="visual">
-          {visualUrl ? (
-            <img src={visualUrl} alt="Premium content" />
+        <div className="content-feed">
+          {contentUrl ? (
+            <img src={contentUrl} alt="Premium content" />
           ) : (
             <p className="muted">Loading feed…</p>
           )}
