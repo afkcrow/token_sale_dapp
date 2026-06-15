@@ -107,6 +107,13 @@
           "signer": true
         },
         {
+          "name": "program",
+          "address": "GhTuoRpAxo9YBUDUt7c4nPSnGuPtg1kRASaA3sshveoD"
+        },
+        {
+          "name": "program_data"
+        },
+        {
           "name": "system_program",
           "address": "11111111111111111111111111111111"
         }
