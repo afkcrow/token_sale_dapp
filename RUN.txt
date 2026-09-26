@@ -1,0 +1,22 @@
+reactnodeproject -- token sale dApp: Vite/React frontend + Express backend + Redis
+===================================================================================
+
+PREREQS
+  Node + npm, Docker (for Redis)
+  The Anchor program from ../token_sale_project deployed somewhere the frontend can reach
+
+1. REDIS (from this directory)
+  docker compose up -d
+
+2. BACKEND (new terminal)
+  cd backend
+  cp env.example .env       # set JWT_SECRET, TOKEN_MINT, TREASURY_WALLET, ...
+  npm install
+  npm start                 # http://localhost:3001   (npm run dev = auto-reload)
+
+3. FRONTEND (new terminal)
+  cd frontend
+  cp env.example .env       # adjust RPC / API / treasury values
+  npm install
+  npm run dev               # http://localhost:5173
+  npm run build / npm run preview
